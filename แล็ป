@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5b3a1e">
+<meta name="apple-mobile-web-app-title" content="แล็บปฐพี">
+<title>คำนวณแล็บปฐพีกลศาสตร์</title>
+<meta name="claude:search" content="A soil mechanics lab calculator for Thai vocational diploma students. Users type lab readings for eleven standard tests, including moisture content, specific gravity, sieve analysis, Atterberg limits, Proctor compaction, sand cone, constant and falling head permeability, unconfined compression, direct shear and CBR, and get results, soil classification and charts as they type. Earthy brown header, numbered test tabs, input tables beside result cards and graphs. Also called a geotechnical lab report calculator or soil testing worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#15110c);--ink:light-dark(#22190f,#f3ebdf);--mut:light-dark(#6b5a47,#bba993);--line:light-dark(#e4d8c6,#3a2d20);--card:light-dark(#ffffff,#1e1811);--clay:light-dark(#f1e6d6,#2a2017);--soil:light-dark(#5b3a1e,#3b2614);--ochre:#e8b65c;--acc:light-dark(#1f6db5,#72b6f2);--red:light-dark(#b3361f,#ff8a70);--grn:light-dark(#2d7a3e,#7fd18f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Prompt,Sarabun,sans-serif;font-weight:600;line-height:1.15;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+.u{color:var(--mut);font-size:13px;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--soil);color:#f7efe3}
+header .wrap{padding-block:30px 16px}
+header h1{font-size:clamp(30px,5vw,50px);line-height:1.05}
+header p{margin:10px 0 0;color:#e8d6bd;max-width:64ch;font-size:17px}
+.strata{display:block;width:100%;height:36px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 4px}
+nav button{border-radius:999px;background:var(--clay);border-color:transparent;font-size:15px;padding:8px 14px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+nav b{font-weight:600;opacity:.55;margin-right:6px}
+@media(max-width:700px){nav{flex-wrap:nowrap;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -18px;padding:10px 18px;border-bottom:1px solid var(--line);scrollbar-width:none}nav button{flex:none}}
+</style>
+<header>
+  <div class="wrap">
+    <h1>คำนวณแล็บปฐพีกลศาสตร์</h1>
+    <p>11 การทดลองของวิชาปฐพีกลศาสตร์ระดับ ปวส. กรอกค่าที่อ่านได้จากแล็บ แล้วผล กราฟ และการจำแนกดินจะคำนวณให้ทันทีที่พิมพ์</p>
+  </div>
+  <svg class="strata" viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 C200 0 350 16 600 8 S1000 0 1200 10 V36 H0Z" fill="#8a5a2b"/><path d="M0 18 C250 10 400 26 650 17 S1000 12 1200 20 V36 H0Z" fill="#c08a4a"/><path d="M0 28 C220 22 420 33 700 27 S1050 23 1200 29 V36 H0Z" fill="var(--bg)"/></svg>
+</header>
+
+<style>
+.lh{padding:18px 0 4px}
+.lh h2{font-size:clamp(26px,3.6vw,38px)}
+.lh .std{color:var(--mut);margin:4px 0 0;font-size:14px}
+.lh p{margin:8px 0 0;max-width:74ch}
+.grid{display:grid;gap:20px;padding:14px 0 36px}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.box h3{font-size:18px;margin:16px 0 10px}
+.box h3:first-child{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.fields label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px;text-align:left;border-bottom:1px solid var(--line);vertical-align:bottom}
+th{font-size:13px;font-weight:600;color:var(--mut)}
+.it input{min-width:86px;padding:6px 8px}
+.del{min-height:40px;min-width:40px;padding:0;border:0;background:none;color:var(--mut);font-size:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sample{font-size:13px;color:var(--mut);margin:12px 0 0}
+details{margin-top:16px;background:var(--clay);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.eq{margin:8px 0 2px;padding-left:20px}
+.eq li{margin:5px 0}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.k{border-radius:12px;padding:12px 14px;background:var(--clay)}
+.k.hi{background:var(--ochre);color:#22190f}
+.k small{display:block;font-size:13px;opacity:.85}
+.k strong{display:block;font:600 clamp(24px,3vw,32px)/1.1 Prompt,sans-serif;margin-top:4px;overflow-wrap:anywhere}
+.k span{font-size:14px;opacity:.85}
+.cls{margin-top:14px;padding:12px 14px;border-left:4px solid var(--acc);background:var(--clay);border-radius:0 10px 10px 0}
+.mix{display:flex;height:34px;border-radius:8px;overflow:hidden;margin-top:14px}
+.mix span{display:flex;align-items:center;padding:0 8px;font-size:13px;white-space:nowrap;overflow:hidden}
+.bar{height:24px;border-radius:6px;background:var(--card);position:relative;margin-top:10px;overflow:hidden;border:1px solid var(--line)}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
+.bar b{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+.chart{margin-top:18px}
+.chart h4{font-size:15px;margin-bottom:6px}
+.chart svg{display:block;width:100%;height:auto}
+.chart .gl{stroke:var(--line)}
+.chart .fr{fill:none;stroke:var(--line)}
+.chart .rl{stroke:var(--mut);stroke-dasharray:3 4}
+.chart text{fill:var(--mut);font:12px Sarabun,sans-serif}
+.chart .mt{fill:var(--ink);font-weight:600;font-size:13px}
+.chart .rg{font:600 16px Prompt,sans-serif;opacity:.75}
+.rt{margin-top:16px;font-size:15px}
+.rt td,.rt th{text-align:right;white-space:nowrap}
+.rt td:first-child,.rt th:first-child{text-align:left}
+.notes{margin:14px 0 0;padding-left:20px}
+.notes li{margin:5px 0}
+.warn{color:var(--red)}
+.good{color:var(--grn)}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:18px 0 30px}
+</style>
+<main class="wrap">
+  <nav id="nav" aria-label="เลือกการทดลอง"></nav>
+  <div id="app"></div>
+</main>
+<footer><div class="wrap">เครื่องมือช่วยคำนวณเพื่อการเรียน ผลลัพธ์ควรตรวจทานกับมาตรฐานและคำแนะนำของอาจารย์ผู้สอนก่อนส่งรายงาน</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const N=v=>v===''||v==null?NaN:parseFloat(String(v).trim().replace(',','.'));
+const ok=Number.isFinite;
+const f=(x,d=2)=>ok(x)?x.toFixed(d):'–';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;
+const L10=Math.log10;
+const rhoW=T=>1-(T+288.9414)/(508929.2*(T+68.12963))*(T-3.9863)**2;
+const mu=T=>2.414e-5*10**(247.8/(T+133.15));
+const wc=(c,a,b)=>(a-b)/(b-c)*100;
+const sci=x=>{if(!ok(x)||x<=0)return '–';const e=Math.floor(L10(x));return `${(x/10**e).toFixed(2)} × 10<sup>${e<0?'−'+(-e):e}</sup>`};
+function lr(P){const n=P.length;if(n<2)return null;let sx=0,sy=0,sxx=0,sxy=0,syy=0;for(const[x,y]of P){sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;syy+=y*y}const d=n*sxx-sx*sx;if(!d)return null;const b=(n*sxy-sx*sy)/d,a=(sy-b*sx)/n,q=d*(n*syy-sy*sy),r=q>0?(n*sxy-sx*sy)/Math.sqrt(q):1;return{a,b,r2:r*r}}
+function lin(P,x){P=[...P].sort((a,b)=>a[0]-b[0]);for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(x>=a[0]&&x<=b[0])return a[1]+(b[1]-a[1])*(x-a[0])/((b[0]-a[0])||1)}return NaN}
+function para(p){const[[x1,y1],[x2,y2],[x3,y3]]=p;const d=(x1-x2)*(x1-x3)*(x2-x3);return{a:(x3*(y2-y1)+x2*(y1-y3)+x1*(y3-y2))/d,b:(x3*x3*(y1-y2)+x2*x2*(y3-y1)+x1*x1*(y2-y3))/d,c:(x2*x3*(x2-x3)*y1+x3*x1*(x3-x1)*y2+x1*x2*(x1-x2)*y3)/d}}
+
+function fineCls(LL,PL,PI){
+  if(!ok(LL)||!ok(PL))return 'กรอกข้อมูล LL และ PL ให้ครบเพื่อจำแนกดิน';
+  if(PI<=0)return '<b>NP</b> — ดินไม่มีความเป็นพลาสติก (Non-plastic)';
+  const A=0.73*(LL-20);let s;
+  if(LL<50){s=PI>7&&PI>=A?'<b>CL</b> — ดินเหนียวที่มีความเป็นพลาสติกต่ำ':PI>=4&&PI>=A?'<b>CL-ML</b> — ดินเหนียวปนดินทรายแป้ง':'<b>ML</b> — ดินทรายแป้งที่มีความเป็นพลาสติกต่ำ (หรือ OL ถ้าเป็นดินอินทรีย์)'}
+  else s=PI>=A?'<b>CH</b> — ดินเหนียวที่มีความเป็นพลาสติกสูง':'<b>MH</b> — ดินทรายแป้งที่มีความเป็นพลาสติกสูง (หรือ OH ถ้าเป็นดินอินทรีย์)';
+  return s+'<br><span class=u>ระบบ USCS · ใช้ได้เมื่อดินผ่านตะแกรง No.200 ตั้งแต่ 50%</span>'}
+function uscsC(fi,g,s,Cu,Cc){
+  if(!ok(fi))return 'ต้องมีตะแกรงขนาด 0.075 มม. (No.200) จึงจะจำแนกดินได้';
+  if(fi>=50)return '<b>ดินเม็ดละเอียด</b> — ผ่านตะแกรง No.200 ตั้งแต่ 50% ให้ใช้ผลพิกัดอัตตะเบิร์กจำแนกต่อ';
+  const G=g>s,L=G?'G':'S',nm=G?'กรวด':'ทราย',hv=ok(Cu)&&ok(Cc),wl=hv&&Cu>=(G?4:6)&&Cc>=1&&Cc<=3,W=hv?(wl?'W':'P'):'?',gd=hv?(wl?'คละขนาดดี':'คละขนาดไม่ดี'):'';
+  const crit=`<br><span class=u>เกณฑ์คละขนาดดีของ${nm}: C<sub>u</sub> ≥ ${G?4:6} และ 1 ≤ C<sub>c</sub> ≤ 3 · ระบบ USCS</span>`;
+  if(fi<5)return(hv?`<b>${L}${W}</b> — ${nm}${gd}`:`<b>${L}W หรือ ${L}P</b> — หา C<sub>u</sub>, C<sub>c</sub> ไม่ได้`)+crit;
+  if(fi>12)return `<b>${L}M หรือ ${L}C</b> — ${nm}ปนดินเม็ดละเอียด ${f(fi,1)}% ต้องใช้ค่า PI ของส่วนละเอียดตัดสินว่าเป็นทรายแป้ง (M) หรือดินเหนียว (C)`+crit;
+  return `<b>${L}${W}-${L}M หรือ ${L}${W}-${L}C</b> — ${nm}${gd} มีส่วนละเอียด 5–12% จึงใช้สัญลักษณ์คู่ (ต้องใช้ค่า PI ตัดสิน M หรือ C)`+crit}
+const mix=(g,s,fi)=>ok(g)&&ok(s)&&ok(fi)?`<div class=mix>${[['กรวด',g,'#8a5a2b','#fff'],['ทราย',s,'#e3b56b','#22190f'],['ส่วนละเอียด',fi,'#6f6658','#fff']].map(([l,v,c,t])=>v>0.05?`<span style="flex:${v};background:${c};color:${t}">${v>=12?l+' '+f(v,1)+'%':''}</span>`:'').join('')}</div><p class=u>กรวด ${f(g,1)}% · ทราย ${f(s,1)}% · ส่วนละเอียด (ผ่าน 0.075 มม.) ${f(fi,1)}%</p>`:'';
+const kType=k=>!ok(k)?'':'ชนิดดินตามช่วงค่า k โดยประมาณ: <b>'+(k>=1?'กรวดสะอาด':k>=1e-2?'ทรายหยาบ':k>=1e-3?'ทรายละเอียด':k>=1e-5?'ดินทรายแป้ง หรือดินเหนียวปนทรายแป้ง':k>=1e-6?'ดินเหนียวปนทรายแป้งถึงดินเหนียว':'ดินเหนียว')+'</b>';
+function perm(k,R,A,t,h){const kT=mean(k),k20=kT*R;return{k:[['k<sub>20</sub> (เฉลี่ย)',sci(k20),'cm/s',1],['k<sub>20</sub>',sci(k20/100),'m/s'],['k ที่อุณหภูมิทดสอบ',sci(kT),'cm/s'],['พื้นที่หน้าตัด A',f(A,2),'cm²']],cl:kType(k20),h,t,n:[`ตัวคูณแก้ความหนืดน้ำ η<sub>T</sub>/η<sub>20</sub> = ${f(R,3)}`]}}
+const cons=q=>q<25?'อ่อนมาก (very soft)':q<50?'อ่อน (soft)':q<100?'ปานกลาง (medium)':q<200?'แข็ง (stiff)':q<400?'แข็งมาก (very stiff)':'แข็งจัด (hard)';
+const cbrQ=c=>c<3?'แย่มาก':c<7?'แย่ถึงพอใช้ (ดินคันทาง)':c<20?'พอใช้ (ชั้นรองพื้นทาง)':c<50?'ดี (รองพื้นทางถึงพื้นทาง)':'ดีมาก (ชั้นพื้นทาง)';
+
+const LABS=[
+{id:'moisture',t:'ปริมาณความชื้น',en:'Water content',std:'ASTM D2216',
+ intro:'หามวลน้ำในดินเทียบกับมวลดินแห้ง โดยอบดินที่ 110 ± 5 °C จนมวลคงที่ (ปกติ 16–24 ชั่วโมง)',
+ T:[{k:'r',ti:'ผลการชั่ง',keep:[0],c:[['id','กระป๋องเบอร์','',1],['c','มวลกระป๋อง','g'],['a','กระป๋อง + ดินเปียก','g'],['b','กระป๋อง + ดินแห้ง','g']],r:[['A1',15.32,65.48,56.21],['A2',14.98,70.12,59.87],['A3',15.10,62.30,53.55]]}],
+ eq:['มวลน้ำ W<sub>w</sub> = (กระป๋อง + ดินเปียก) − (กระป๋อง + ดินแห้ง)','มวลดินแห้ง W<sub>s</sub> = (กระป๋อง + ดินแห้ง) − มวลกระป๋อง','w = W<sub>w</sub> / W<sub>s</sub> × 100 %'],
+ calc(D){const t=[],w=[];for(const r of D.t.r){const c=N(r[1]),a=N(r[2]),b=N(r[3]),x=wc(c,a,b);if(ok(x)&&b>c){w.push(x);t.push([esc(r[0]),f(a-b),f(b-c),f(x)])}}
+  const n=[];if(w.length>1&&Math.max(...w)-Math.min(...w)>2)n.push('<span class=warn>ความชื้นแต่ละกระป๋องต่างกันเกิน 2% ควรตรวจสอบการชั่งหรือทดลองซ้ำ</span>');
+  return{k:[['ปริมาณความชื้นเฉลี่ย w',f(mean(w)),'%',1],['จำนวนตัวอย่างที่ใช้',String(w.length),'กระป๋อง']],h:['กระป๋อง','มวลน้ำ W<sub>w</sub> (g)','ดินแห้ง W<sub>s</sub> (g)','w (%)'],t,n}}},
+
+{id:'gs',t:'ความถ่วงจำเพาะ',en:'Specific gravity (pycnometer)',std:'ASTM D854',
+ intro:'หาความถ่วงจำเพาะของเม็ดดินด้วยขวดพิกโนมิเตอร์ แล้วปรับค่าให้เป็นที่อุณหภูมิมาตรฐาน 20 °C',
+ T:[{k:'r',ti:'ผลการชั่ง',keep:[0],c:[['id','ครั้งที่','',1],['ws','ดินแห้ง W<sub>s</sub>','g'],['w1','ขวด + น้ำ W<sub>1</sub>','g'],['w2','ขวด + ดิน + น้ำ W<sub>2</sub>','g'],['T','อุณหภูมิน้ำ','°C']],r:[['1',50,652.40,683.70,28],['2',50,652.10,683.45,28]]}],
+ eq:['G<sub>s,T</sub> = W<sub>s</sub> / (W<sub>s</sub> + W<sub>1</sub> − W<sub>2</sub>)','K = ρ<sub>w,T</sub> / ρ<sub>w,20°C</sub> (จากความหนาแน่นของน้ำที่อุณหภูมิทดสอบ)','G<sub>s,20</sub> = K × G<sub>s,T</sub>'],
+ calc(D){const t=[],g=[],gT=[];for(const r of D.t.r){const ws=N(r[1]),a=N(r[2]),b=N(r[3]),T=N(r[4]),G=ws/(ws+a-b),K=rhoW(T)/rhoW(20);if(ok(G)&&ok(K)&&G>0){g.push(G*K);gT.push(G);t.push([esc(r[0]),f(ws+a-b),f(G,3),f(K,4),f(G*K,3)])}}
+  const n=['ค่าโดยประมาณ: ทราย ~2.65, ดินทรายแป้ง 2.65–2.70, ดินเหนียว 2.70–2.90'];
+  if(g.length>1&&Math.max(...g)-Math.min(...g)>0.02)n.unshift('<span class=warn>ผลแต่ละครั้งต่างกันเกิน 0.02 ควรทดลองซ้ำ</span>');
+  return{k:[['G<sub>s</sub> ที่ 20 °C (เฉลี่ย)',f(mean(g),3),'',1],['G<sub>s</sub> ที่อุณหภูมิทดสอบ',f(mean(gT),3),'']],h:['ครั้งที่','น้ำที่ถูกแทนที่ (g)','G<sub>s,T</sub>','K','G<sub>s,20</sub>'],t,n}}},
+
+{id:'sieve',t:'ขนาดเม็ดดิน (ร่อนตะแกรง)',en:'Sieve analysis',std:'ASTM D6913',
+ intro:'ร่อนดินแห้งผ่านตะแกรงขนาดต่าง ๆ หาเปอร์เซ็นต์ผ่าน เขียนกราฟการกระจายขนาดเม็ดดิน และจำแนกดินเม็ดหยาบ',
+ f:[['tot','มวลดินแห้งก่อนร่อน','g',500]],
+ T:[{k:'r',ti:'มวลดินค้างบนตะแกรง (แถวที่ไม่ใส่ขนาดช่อง = ถาดรอง)',keep:[0,1],c:[['s','ตะแกรง','',1],['d','ขนาดช่อง','mm'],['m','มวลค้าง','g']],r:[['No.4',4.75,12.5],['No.10',2.00,48.3],['No.20',0.850,85.6],['No.40',0.425,110.2],['No.60',0.250,92.4],['No.100',0.150,70.1],['No.200',0.075,45.8],['ถาดรอง','',35.1]]}],
+ eq:['% ค้าง = มวลค้าง / มวลดินแห้งก่อนร่อน × 100','% ผ่าน = 100 − % ค้างสะสม','D<sub>10</sub>, D<sub>30</sub>, D<sub>60</sub> หาโดยประมาณค่าในช่วงบนสเกลล็อก','C<sub>u</sub> = D<sub>60</sub> / D<sub>10</sub>','C<sub>c</sub> = D<sub>30</sub>² / (D<sub>10</sub> × D<sub>60</sub>)'],
+ calc(D){const R=D.t.r.map(r=>({s:r[0],d:N(r[1]),m:N(r[2])})).filter(r=>ok(r.m));
+  const sum=R.reduce((s,r)=>s+r.m,0),T0=N(D.f.tot),tot=ok(T0)&&T0>0?T0:sum;
+  const Sv=R.filter(r=>ok(r.d)&&r.d>0).sort((a,b)=>b.d-a.d);let cum=0;const t=[],P=[];
+  for(const r of Sv){cum+=r.m;const fi=100-cum/tot*100;P.push([r.d,fi]);t.push([esc(r.s),f(r.d,3),f(r.m,1),f(r.m/tot*100),f(cum/tot*100),f(fi)])}
+  const pan=R.filter(r=>!(ok(r.d)&&r.d>0)).reduce((s,r)=>s+r.m,0);if(pan)t.push(['ถาดรอง','',f(pan,1),f(pan/tot*100),f((cum+pan)/tot*100),'']);
+  const fat=d=>{for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(d<=a[0]&&d>=b[0])return a[1]+(b[1]-a[1])*(L10(d)-L10(a[0]))/(L10(b[0])-L10(a[0]))}if(P.length&&d===P[P.length-1][0])return P[P.length-1][1];if(P.length&&d>P[0][0])return 100;return NaN};
+  const Dp=p=>{for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(p<=a[1]&&p>=b[1]&&a[1]!==b[1])return 10**(L10(b[0])+(p-b[1])*(L10(a[0])-L10(b[0]))/(a[1]-b[1]))}return NaN};
+  const D10=Dp(10),D30=Dp(30),D60=Dp(60),Cu=D60/D10,Cc=D30**2/(D10*D60),fines=fat(0.075),grav=100-fat(4.75),sand=100-grav-fines;
+  const n=[];if(sum&&Math.abs(sum-tot)/tot>0.02)n.push(`<span class=warn>มวลรวมหลังร่อน ${f(sum,1)} g ต่างจากก่อนร่อนเกิน 2% ควรตรวจสอบ</span>`);else if(sum)n.push(`มวลรวมหลังร่อน ${f(sum,1)} g (สูญหาย ${f(Math.max(0,(tot-sum)/tot*100))}%)`);
+  if(P.length&&!ok(D10))n.push('หา D<sub>10</sub> ไม่ได้ เพราะ % ผ่านตะแกรงเล็กสุดยังเกิน 10% (ต้องทดสอบไฮโดรมิเตอร์เพิ่ม)');
+  return{k:[['D<sub>10</sub>',f(D10,3),'mm'],['D<sub>30</sub>',f(D30,3),'mm'],['D<sub>60</sub>',f(D60,3),'mm'],['C<sub>u</sub>',f(Cu),'',1],['C<sub>c</sub>',f(Cc),'',1],['ผ่าน No.200',f(fines,1),'%']],
+   cl:uscsC(fines,grav,sand,Cu,Cc),x:mix(grav,sand,fines),h:['ตะแกรง','ขนาด (mm)','มวลค้าง (g)','% ค้าง','% ค้างสะสม','% ผ่าน'],t,n,
+   c:[{ti:'กราฟการกระจายขนาดเม็ดดิน',x:{t:'ขนาดเม็ดดิน (mm) สเกลล็อก',log:1,rev:1},y:{t:'เปอร์เซ็นต์ผ่าน (%)',min:0,max:100},s:[{p:P,dt:1}],hl:[10,30,60].map(v=>({y:v,t:'D'+v})),mk:[[D10,10],[D30,30],[D60,60]].map(([x,y])=>({x,y,dot:1}))}]}}},
+
+{id:'atterberg',t:'พิกัดอัตตะเบิร์ก',en:'Atterberg limits (LL, PL, PI)',std:'ASTM D4318',
+ intro:'หาขีดจำกัดเหลวด้วยเครื่องคาซากรานด์ และขีดจำกัดพลาสติกด้วยการคลึงดินเป็นเส้นขนาด 3 มม. แล้วจำแนกดินเม็ดละเอียดบนแผนภูมิความเป็นพลาสติก',
+ f:[['wn','ความชื้นธรรมชาติ w<sub>n</sub> (ถ้ามี)','%',28]],
+ T:[{k:'ll',ti:'ขีดจำกัดเหลว (Liquid limit)',c:[['n','จำนวนครั้งเคาะ N','ครั้ง'],['c','มวลกระป๋อง','g'],['a','กระป๋อง + ดินเปียก','g'],['b','กระป๋อง + ดินแห้ง','g']],r:[[35,15,42.64,35.00],[27,15,42.32,34.50],[21,15,41.68,33.80],[15,15,41.30,33.20]]},
+    {k:'pl',ti:'ขีดจำกัดพลาสติก (Plastic limit)',c:[['c','มวลกระป๋อง','g'],['a','กระป๋อง + ดินเปียก','g'],['b','กระป๋อง + ดินแห้ง','g']],r:[[12,20.45,19.00],[12.10,20.80,19.33]]}],
+ eq:['w = (W<sub>เปียก</sub> − W<sub>แห้ง</sub>) / (W<sub>แห้ง</sub> − W<sub>กระป๋อง</sub>) × 100','LL = ความชื้นที่ N = 25 ครั้ง จากเส้นตรงระหว่าง w กับ log N (Flow curve)','PL = ค่าเฉลี่ยความชื้นของเส้นดินที่เริ่มแตกที่ขนาด 3 มม.','PI = LL − PL','LI = (w<sub>n</sub> − PL) / PI','เส้น A: PI = 0.73 (LL − 20)'],
+ calc(D){const t=[],P=[];for(const r of D.t.ll){const n=N(r[0]),w=wc(N(r[1]),N(r[2]),N(r[3]));if(ok(n)&&n>0&&ok(w)){P.push([n,w]);t.push(['LL · '+f(n,0)+' ครั้ง',f(w)])}}
+  const pw=[];for(const r of D.t.pl){const w=wc(N(r[0]),N(r[1]),N(r[2]));if(ok(w)){pw.push(w);t.push(['PL · ครั้งที่ '+pw.length,f(w)])}}
+  const g=lr(P.map(([n,w])=>[L10(n),w])),LL=g?g.a+g.b*L10(25):NaN,PL=mean(pw),PI=LL-PL,wn=N(D.f.wn),LI=(wn-PL)/PI;
+  const n=[];if(P.length<3)n.push('<span class=warn>ควรมีจุดทดลอง LL อย่างน้อย 3 จุด</span>');
+  if(P.length&&(Math.min(...P.map(p=>p[0]))>25||Math.max(...P.map(p=>p[0]))<25))n.push('<span class=warn>จำนวนครั้งเคาะควรมีทั้งต่ำกว่าและสูงกว่า 25 ครั้ง (ช่วง 15–35)</span>');
+  if(g)n.push(`ดัชนีการไหล (Flow index) I<sub>f</sub> = ${f(-g.b)} · R² = ${f(g.r2,3)}`);
+  let cl=fineCls(LL,PL,PI);if(ok(LI)&&PI>0)cl+=`<br>ดัชนีความเหลว LI = ${f(LI)} → ${LI<0?'สภาพกึ่งแข็งถึงแข็ง':LI<=1?'สภาพพลาสติก':'สภาพเหลว'}`;
+  const c=[];if(g)c.push({ti:'Flow curve',x:{t:'จำนวนครั้งที่เคาะ N (สเกลล็อก)',log:1},y:{t:'ปริมาณความชื้น w (%)'},s:[{p:[[10,g.a+g.b],[100,g.a+2*g.b]],w:2,nd:1},{p:P,ln:false,dt:1}],vl:[{x:25,t:'N = 25'}],mk:[{x:25,y:LL,dot:1,t:'LL = '+f(LL,1)}]});
+  if(ok(PI))c.push({ti:'แผนภูมิความเป็นพลาสติก (Plasticity chart)',x:{t:'ขีดจำกัดเหลว LL (%)',min:0,max:100},y:{t:'ดัชนีพลาสติก PI (%)',min:0,max:60},s:[{p:[[25.5,4],[100,58.4]],w:2,lb:'เส้น A'},{p:[[16,7.2],[74.7,60]],w:1.5,da:1,c:'var(--mut)',lb:'เส้น U'},{p:[[50,0],[50,60]],w:1.5,c:'var(--mut)'}],mk:[{x:34,y:19,t:'CL'},{x:70,y:44,t:'CH'},{x:37,y:5,t:'ML'},{x:76,y:21,t:'MH'},{x:LL,y:PI,dot:1,t:'ตัวอย่างนี้'}]});
+  return{k:[['ขีดจำกัดเหลว LL',f(LL,1),'%',1],['ขีดจำกัดพลาสติก PL',f(PL,1),'%'],['ดัชนีพลาสติก PI',f(PI,1),'%',1],['ดัชนีความเหลว LI',f(LI),'']],cl,h:['รายการ','w (%)'],t,n,c}}},
+
+{id:'compaction',t:'การบดอัด',en:'Compaction (Proctor)',std:'ASTM D698 / D1557',
+ intro:'บดอัดดินในแบบหล่อที่ความชื้นต่าง ๆ แล้วหาความหนาแน่นแห้งสูงสุด (ρ<sub>d,max</sub>) และปริมาณความชื้นที่เหมาะสม (OMC)',
+ f:[['typ','วิธีทดสอบ','','Standard Proctor',['Standard Proctor','Modified Proctor']],['mm','มวลแบบหล่อ','g',4180],['v','ปริมาตรแบบหล่อ','cm³',944],['gs','G<sub>s</sub> (สำหรับเส้น ZAV)','',2.68]],
+ T:[{k:'r',ti:'ผลการบดอัดแต่ละจุด',c:[['ms','แบบ + ดินเปียก','g'],['c','มวลกระป๋อง','g'],['a','กระป๋อง + ดินเปียก','g'],['b','กระป๋อง + ดินแห้ง','g']],r:[[5862,20,75,70],[5996,20,76.25,70],[6091,20,77.5,70],[6099,20,78.75,70],[6060,20,80,70]]}],
+ eq:['ρ = (แบบ + ดินเปียก − มวลแบบ) / ปริมาตรแบบ','ρ<sub>d</sub> = ρ / (1 + w)','ρ<sub>d,max</sub> และ OMC หาจากพาราโบลาผ่าน 3 จุดรอบจุดสูงสุด','เส้น ZAV: ρ<sub>d</sub> = G<sub>s</sub> ρ<sub>w</sub> / (1 + w G<sub>s</sub>)','S = w G<sub>s</sub> / e โดย e = G<sub>s</sub> ρ<sub>w</sub> / ρ<sub>d</sub> − 1','γ<sub>d</sub> (kN/m³) = ρ<sub>d</sub> (g/cm³) × 9.81'],
+ calc(D){const mm=N(D.f.mm),V=N(D.f.v),Gs=N(D.f.gs),t=[],P=[];
+  D.t.r.forEach((r,i)=>{const rho=(N(r[0])-mm)/V,w=wc(N(r[1]),N(r[2]),N(r[3])),rd=rho/(1+w/100);if(ok(rd)&&ok(w)&&rho>0){const e=Gs/rd-1,Sr=w*Gs/e;P.push([w,rd]);t.push([String(i+1),f(rho,3),f(w,1),f(rd,3),f(Sr,0)])}});
+  const Q=[...P].sort((a,b)=>a[0]-b[0]);let i=0;Q.forEach((p,j)=>{if(p[1]>Q[i][1])i=j});
+  let wo=NaN,rm=NaN;const n=[];
+  if(Q.length){wo=Q[i][0];rm=Q[i][1];if(i>0&&i<Q.length-1){const{a,b,c}=para(Q.slice(i-1,i+2));if(a<0){wo=-b/(2*a);rm=c-b*b/(4*a)}}else n.push('<span class=warn>จุดสูงสุดอยู่ที่ปลายเส้นโค้ง ควรเพิ่มจุดทดลองด้านที่ขาด ค่าที่แสดงคือจุดที่วัดได้สูงสุด</span>')}
+  if(Q.length<4)n.push('ควรมีจุดทดลองอย่างน้อย 4–5 จุด ทั้งด้านแห้งและด้านเปียกของ OMC');
+  n.push('วิธีทดสอบ: '+esc(D.f.typ||''));
+  const Z=[];if(Q.length&&ok(Gs))for(let w=Q[0][0]-2;w<=Q[Q.length-1][0]+2;w+=0.5)Z.push([w,Gs/(1+w/100*Gs)]);
+  return{max:rm,k:[['ρ<sub>d,max</sub>',f(rm,3),'g/cm³',1],['OMC',f(wo,1),'%',1],['γ<sub>d,max</sub>',f(rm*9.81,2),'kN/m³']],h:['จุดที่','ρ (g/cm³)','w (%)','ρ<sub>d</sub> (g/cm³)','S (%)'],t,n,
+   c:[{ti:'กราฟการบดอัด',x:{t:'ปริมาณความชื้น w (%)'},y:{t:'ความหนาแน่นแห้ง ρd (g/cm³)'},s:[{p:Q,sm:1,dt:1},{p:Z,da:1,c:'var(--mut)',w:1.5,nd:1,lb:'ZAV'}],vl:ok(wo)?[{x:wo,t:'OMC'}]:[],mk:[{x:wo,y:rm,dot:1,t:'ρd,max '+f(rm,3)}]}]}}},
+
+{id:'sandcone',t:'ความแน่นในสนาม (กรวยทราย)',en:'Field density — sand cone',std:'ASTM D1556',
+ intro:'ขุดหลุมทดสอบ วัดปริมาตรหลุมด้วยทรายมาตรฐาน แล้วหาความหนาแน่นแห้งในสนามและเปอร์เซ็นต์การบดอัด (Relative compaction)',
+ f:[['rs','ความหนาแน่นทรายมาตรฐาน','g/cm³',1.45],['cone','ทรายในกรวย + แผ่นฐาน','g',1650],['b','ขวด + ทราย ก่อนทดสอบ','g',6500],['a','ขวด + ทราย หลังทดสอบ','g',2950],['ws','ดินเปียกที่ขุดจากหลุม','g',2580],['w','ปริมาณความชื้นของดิน','%',14.2],['max','ρ<sub>d,max</sub> จากแล็บ','g/cm³',1.765],['req','การบดอัดที่กำหนด','%',95]],
+ clr:['b','a','ws','w'],act:[['pull','ใช้ ρd,max จากแท็บการบดอัด']],
+ eq:['ทรายที่ใช้ = (ขวด + ทรายก่อน) − (ขวด + ทรายหลัง)','ทรายในหลุม = ทรายที่ใช้ − ทรายในกรวย','V<sub>หลุม</sub> = ทรายในหลุม / ρ<sub>ทราย</sub>','ρ = มวลดินเปียก / V<sub>หลุม</sub>, ρ<sub>d</sub> = ρ / (1 + w)','RC = ρ<sub>d,สนาม</sub> / ρ<sub>d,max</sub> × 100'],
+ calc(D){const F=k=>N(D.f[k]);const used=F('b')-F('a'),hole=used-F('cone'),V=hole/F('rs'),rho=F('ws')/V,rd=rho/(1+F('w')/100),RC=rd/F('max')*100,req=F('req');
+  const x=ok(RC)?`<div class=cls>${ok(req)?(RC>=req?'<b class=good>ผ่าน</b>':'<b class=warn>ไม่ผ่าน</b>')+` — บดอัดได้ ${f(RC,1)}% เทียบกับที่กำหนด ${f(req,0)}%`:'การบดอัด '+f(RC,1)+'%'}<div class=bar><i style="width:${Math.min(Math.max(RC,0),110)/110*100}%"></i>${ok(req)?`<b style="left:${Math.min(req,110)/110*100}%"></b>`:''}</div><p class=u>แถบเต็ม = 110% · เส้นทึบ = ค่าที่กำหนด</p></div>`:'';
+  return{k:[['ปริมาตรหลุม',f(V,0),'cm³'],['ρ ในสนาม',f(rho,3),'g/cm³'],['ρ<sub>d</sub> ในสนาม',f(rd,3),'g/cm³',1],['การบดอัด RC',f(RC,1),'%',1]],
+   h:['รายการ','ค่า'],t:[['ทรายที่ใช้ทั้งหมด (g)',f(used,0)],['ทรายในหลุม (g)',f(hole,0)],['ปริมาตรหลุม (cm³)',f(V,1)],['ρ (g/cm³)',f(rho,3)],['ρ<sub>d</sub> (g/cm³)',f(rd,3)],['γ<sub>d</sub> (kN/m³)',f(rd*9.81,2)]],x,n:[]}}},
+
+{id:'consthead',t:'ซึมผ่าน: ระดับคงที่',en:'Permeability — constant head',std:'ASTM D2434',
+ intro:'ปล่อยน้ำไหลผ่านตัวอย่างดินที่ระดับน้ำคงที่ วัดปริมาตรน้ำที่ไหลผ่านในเวลาที่กำหนด เหมาะกับดินเม็ดหยาบ เช่น ทราย และกรวด',
+ f:[['L','ความยาวตัวอย่าง L','cm',15],['D','เส้นผ่านศูนย์กลางตัวอย่าง D','cm',10],['T','อุณหภูมิน้ำ','°C',27]],
+ T:[{k:'r',ti:'ผลการวัด',c:[['q','ปริมาตรน้ำ Q','cm³'],['t','เวลา t','s'],['h','ผลต่างระดับน้ำ h','cm']],r:[[420,120,50],[410,120,50],[435,125,50]]}],
+ eq:['A = π D² / 4','k<sub>T</sub> = Q L / (A h t)','k<sub>20</sub> = k<sub>T</sub> × η<sub>T</sub> / η<sub>20</sub> (ปรับตามความหนืดของน้ำ)'],
+ calc(D){const L=N(D.f.L),A=Math.PI*N(D.f.D)**2/4,R=mu(N(D.f.T))/mu(20),t=[],k=[];for(const r of D.t.r){const q=N(r[0]),tt=N(r[1]),h=N(r[2]),x=q*L/(A*h*tt);if(ok(x)&&x>0){k.push(x);t.push([String(k.length),f(q,1),f(tt,0),f(h,1),sci(x)])}}
+  return perm(k,R,A,t,['ครั้งที่','Q (cm³)','t (s)','h (cm)','k<sub>T</sub> (cm/s)'])}},
+
+{id:'fallhead',t:'ซึมผ่าน: ระดับลด',en:'Permeability — falling head',std:'การทดสอบแบบระดับน้ำลด',
+ intro:'ให้น้ำในท่อวัดระดับไหลผ่านตัวอย่างดิน จับเวลาที่ระดับน้ำลดจาก h₁ ถึง h₂ เหมาะกับดินเม็ดละเอียดที่น้ำซึมช้า',
+ f:[['d','เส้นผ่านศูนย์กลางท่อวัดระดับ d','cm',1.0],['L','ความยาวตัวอย่าง L','cm',12],['D','เส้นผ่านศูนย์กลางตัวอย่าง D','cm',10],['T','อุณหภูมิน้ำ','°C',27]],
+ T:[{k:'r',ti:'ผลการวัด',c:[['h1','ระดับเริ่มต้น h₁','cm'],['h2','ระดับสุดท้าย h₂','cm'],['t','เวลา t','s']],r:[[100,60,480],[100,60,470],[90,55,470]]}],
+ eq:['a = π d² / 4 (ท่อวัดระดับ), A = π D² / 4 (ตัวอย่าง)','k<sub>T</sub> = (a L / (A t)) × ln(h₁ / h₂)','k<sub>20</sub> = k<sub>T</sub> × η<sub>T</sub> / η<sub>20</sub>'],
+ calc(D){const a=Math.PI*N(D.f.d)**2/4,L=N(D.f.L),A=Math.PI*N(D.f.D)**2/4,R=mu(N(D.f.T))/mu(20),t=[],k=[];for(const r of D.t.r){const h1=N(r[0]),h2=N(r[1]),tt=N(r[2]),x=a*L/(A*tt)*Math.log(h1/h2);if(ok(x)&&x>0){k.push(x);t.push([String(k.length),f(h1,1),f(h2,1),f(tt,0),sci(x)])}}
+  return perm(k,R,A,t,['ครั้งที่','h₁ (cm)','h₂ (cm)','t (s)','k<sub>T</sub> (cm/s)'])}},
+
+{id:'ucs',t:'แรงอัดแกนเดียว',en:'Unconfined compression',std:'ASTM D2166',
+ intro:'กดตัวอย่างดินเหนียวทรงกระบอกโดยไม่มีแรงดันด้านข้าง หากำลังรับแรงอัดแกนเดียว (q<sub>u</sub>) และกำลังรับแรงเฉือนแบบไม่ระบายน้ำ (c<sub>u</sub>)',
+ f:[['d0','เส้นผ่านศูนย์กลาง D₀','mm',38],['l0','ความสูง L₀','mm',76],['dial','ค่าคงที่เกจการยุบตัว','mm/ช่อง',0.01],['ring','ค่าคงที่วงแหวนวัดแรง','N/ช่อง',1.5]],
+ T:[{k:'r',ti:'ค่าที่อ่านได้ระหว่างกด',c:[['dd','เกจการยุบตัว','ช่อง'],['ld','วงแหวนวัดแรง','ช่อง']],r:[[0,0],[25,18],[50,34],[75,47],[100,57],[150,70],[200,77],[250,80],[300,79],[350,75],[400,70]]}],
+ eq:['ΔL = ค่าอ่านเกจ × ค่าคงที่เกจ, ε = ΔL / L₀','A = A₀ / (1 − ε), A₀ = π D₀² / 4','P = ค่าอ่านวงแหวน × ค่าคงที่วงแหวน, σ = P / A','q<sub>u</sub> = σ สูงสุด (หรือที่ ε = 15% ถ้าไม่มีจุดสูงสุด)','c<sub>u</sub> = q<sub>u</sub> / 2'],
+ calc(D){const d0=N(D.f.d0),l0=N(D.f.l0),dk=N(D.f.dial),rk=N(D.f.ring),A0=Math.PI*d0**2/4,t=[],P=[];
+  for(const r of D.t.r){const dl=N(r[0])*dk,e=dl/l0,A=A0/(1-e),p=N(r[1])*rk,s=p/A*1000;if(ok(s)&&e<1){P.push([e*100,s]);t.push([f(dl,2),f(e*100,2),f(A,1),f(p,1),f(s,1)])}}
+  let qi=0;P.forEach((p,i)=>{if(p[1]>P[qi][1])qi=i});let qu=P.length?P[qi][1]:NaN,ef=P.length?P[qi][0]:NaN;const n=[];
+  if(P.length>1&&qi===P.length-1){const q15=lin(P,15);if(ok(q15)){qu=q15;ef=15;n.push('ไม่พบจุดสูงสุด จึงใช้ค่าความเค้นที่ความเครียด 15%')}else n.push('<span class=warn>ยังไม่พบจุดสูงสุด ควรกดต่อจนตัวอย่างวิบัติหรือถึงความเครียด 15%</span>')}
+  const ra=l0/d0;if(ok(ra)&&(ra<2||ra>2.5))n.push(`<span class=warn>อัตราส่วน L₀/D₀ = ${f(ra)} ควรอยู่ระหว่าง 2.0–2.5</span>`);
+  return{k:[['q<sub>u</sub>',f(qu,1),'kPa',1],['c<sub>u</sub> = q<sub>u</sub> / 2',f(qu/2,1),'kPa',1],['ความเครียดที่วิบัติ',f(ef,2),'%']],cl:ok(qu)?'ความแข็งของดินเหนียวโดยประมาณ: <b>'+cons(qu)+'</b>':'',h:['ΔL (mm)','ε (%)','A (mm²)','P (N)','σ (kPa)'],t,n,
+   c:[{ti:'ความเค้นกับความเครียด',x:{t:'ความเครียดตามแนวแกน ε (%)',min:0},y:{t:'ความเค้น σ (kPa)',min:0},s:[{p:P,dt:1}],mk:[{x:ef,y:qu,dot:1,t:'qu = '+f(qu,1)}]}]}}},
+
+{id:'shear',t:'แรงเฉือนตรง',en:'Direct shear',std:'ASTM D3080',
+ intro:'เฉือนตัวอย่างดินในกล่องเฉือนภายใต้แรงกดตั้งฉากหลายค่า แล้วลากเส้นตรงของมอร์–คูลอมบ์ หาแรงยึดเหนี่ยว c และมุมเสียดทานภายใน φ',
+ f:[['b','ขนาดกล่องเฉือน (สี่เหลี่ยมจัตุรัส)','mm',60]],
+ T:[{k:'r',ti:'ผลการทดสอบแต่ละตัวอย่าง',c:[['n','แรงกดตั้งฉาก N','N'],['s','แรงเฉือนสูงสุด S','N']],r:[[180,140],[360,244],[720,452]]}],
+ eq:['A = b²','σ = N / A, τ = S / A','τ = c + σ tan φ (หาด้วยสมการถดถอยเชิงเส้น)'],
+ calc(D){const A=N(D.f.b)**2/1e6,t=[],P=[];for(const r of D.t.r){const s=N(r[0])/A/1000,tau=N(r[1])/A/1000;if(ok(s)&&ok(tau)){P.push([s,tau]);t.push([String(P.length),f(s,1),f(tau,1)])}}
+  const g=lr(P),c=g?g.a:NaN,ph=g?Math.atan(g.b)*180/Math.PI:NaN,mx=P.length?Math.max(...P.map(p=>p[0]))*1.15:0,n=[];
+  if(P.length<3)n.push('<span class=warn>ควรทดสอบอย่างน้อย 3 ตัวอย่าง</span>');if(g)n.push(`R² = ${f(g.r2,3)}`);if(ok(c)&&c<0)n.push('ค่า c ติดลบ ในทางปฏิบัติมักกำหนด c = 0 แล้วหา φ ใหม่');
+  return{k:[['แรงยึดเหนี่ยว c',f(c,1),'kPa',1],['มุมเสียดทานภายใน φ',f(ph,1),'°',1]],h:['ตัวอย่าง','σ (kPa)','τ<sub>max</sub> (kPa)'],t,n,
+   c:[{ti:'เส้นการวิบัติมอร์–คูลอมบ์',x:{t:'ความเค้นตั้งฉาก σ (kPa)',min:0},y:{t:'ความเค้นเฉือน τ (kPa)',min:0},s:[{p:g?[[0,c],[mx,c+g.b*mx]]:[],w:2},{p:P,ln:false,dt:1}]}]}}},
+
+{id:'cbr',t:'ซีบีอาร์ (CBR)',en:'California Bearing Ratio',std:'ASTM D1883',
+ intro:'กดลูกสูบลงในตัวอย่างดินที่บดอัดแล้ว อ่านแรงที่ระยะจมต่าง ๆ แล้วเทียบกับแรงมาตรฐานของหินคลุก',
+ f:[['ring','ค่าคงที่วงแหวน (ถ้ากรอกแรงเป็น kN ให้ใส่ 1)','kN/ช่อง',1]],
+ T:[{k:'r',ti:'แรงกดที่ระยะจมต่าง ๆ',keep:[0],c:[['p','ระยะจม','mm'],['r','ค่าอ่านแรง','ช่อง หรือ kN']],r:[[0,0],[0.5,0.35],[1,0.8],[1.5,1.25],[2,1.65],[2.5,2],[3,2.3],[4,2.8],[5,3.2],[7.5,3.9],[10,4.4]]}],
+ eq:['CBR<sub>2.5</sub> = แรงที่ระยะจม 2.5 มม. / 13.24 kN × 100','CBR<sub>5.0</sub> = แรงที่ระยะจม 5.0 มม. / 19.96 kN × 100','ปกติรายงานค่าที่ 2.5 มม. ถ้าค่าที่ 5.0 มม. สูงกว่าให้ทดสอบซ้ำ ถ้ายังสูงกว่าให้ใช้ค่าที่ 5.0 มม.'],
+ calc(D){const k=N(D.f.ring),P=D.t.r.map(r=>[N(r[0]),N(r[1])*k]).filter(p=>ok(p[0])&&ok(p[1])).sort((a,b)=>a[0]-b[0]);
+  const l1=lin(P,2.5),l2=lin(P,5),c1=l1/13.24*100,c2=l2/19.96*100,use=ok(c2)&&c2>c1?c2:c1,n=[];
+  if(ok(c2)&&c2>c1)n.push('CBR ที่ 5.0 มม. สูงกว่าที่ 2.5 มม. ตามมาตรฐานควรทดสอบซ้ำ ถ้าผลยังเหมือนเดิมให้รายงานค่าที่ 5.0 มม. (ค่าที่แสดงใช้ค่าที่ 5.0 มม.)');
+  n.push('ถ้ากราฟช่วงต้นโค้งเว้าขึ้น ต้องเลื่อนจุดศูนย์ก่อนอ่านค่า หน้านี้ยังไม่ได้แก้ให้อัตโนมัติ');
+  return{k:[['CBR ที่รายงาน',f(use,1),'%',1],['CBR ที่ 2.5 มม.',f(c1,1),'%'],['CBR ที่ 5.0 มม.',f(c2,1),'%'],['แรงที่ 2.5 / 5.0 มม.',f(l1,2)+' / '+f(l2,2),'kN']],cl:ok(use)?'คุณภาพวัสดุโดยประมาณ: <b>'+cbrQ(use)+'</b><br><span class=u>ใช้ข้อกำหนดของงานจริงเป็นเกณฑ์ตัดสิน</span>':'',h:['ระยะจม (mm)','แรง (kN)'],t:P.map(p=>[f(p[0],2),f(p[1],2)]),n,
+   c:[{ti:'แรงกดกับระยะจม',x:{t:'ระยะจม (mm)',min:0},y:{t:'แรงกด (kN)',min:0},s:[{p:P,dt:1,sm:1}],vl:[{x:2.5,t:'2.5'},{x:5,t:'5.0'}],mk:[{x:2.5,y:l1,dot:1},{x:5,y:l2,dot:1}]}]}}}
+];
+
+/* ---------- charts ---------- */
+function step(r){const raw=r/5,p=10**Math.floor(L10(raw));for(const k of[1,2,2.5,5,10])if(raw<=k*p*1.0001)return k*p;return 10*p}
+function axis(o,v){let lo=o.min??Math.min(...v),hi=o.max??Math.max(...v);
+  if(o.log){lo=10**Math.floor(L10(lo)+1e-9);hi=10**Math.ceil(L10(hi)-1e-9);if(hi<=lo)hi=lo*10;const t=[];for(let d=lo;d<hi*1.001;d*=10)for(const k of[1,2,5]){const x=+(d*k).toPrecision(6);if(x<=hi*1.001)t.push(x)}return{lo,hi,t}}
+  if(hi===lo){hi+=1;if(o.min==null)lo-=1}
+  const r=hi-lo;if(o.min==null)lo-=r*.08;if(o.max==null)hi+=r*.08;const st=step(hi-lo);
+  if(o.min==null)lo=Math.floor(lo/st)*st;if(o.max==null)hi=Math.ceil(hi/st)*st;
+  const t=[];for(let x=Math.ceil(lo/st-1e-9)*st;x<=hi+st*1e-6;x+=st)t.push(+x.toPrecision(10));return{lo,hi,t}}
+function cr(p){let d='M'+p[0];for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;const c1=[(p1[0]+(p2[0]-p0[0])/6).toFixed(1),(p1[1]+(p2[1]-p0[1])/6).toFixed(1)],c2=[(p2[0]-(p3[0]-p1[0])/6).toFixed(1),(p2[1]-(p3[1]-p1[1])/6).toFixed(1)];d+=`C${c1} ${c2} ${p2}`}return d}
+function plot(sp,W,id){
+  const H=Math.round(Math.min(340,Math.max(230,W*.62))),m={l:56,r:18,t:20,b:48},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const pts=s=>s.p.filter(p=>ok(p[0])&&ok(p[1])&&(!sp.x.log||p[0]>0));
+  const all=sp.s.filter(s=>!s.nd).flatMap(pts);
+  if(!all.length)return '<p class=u>กรอกข้อมูลให้ครบเพื่อวาดกราฟ</p>';
+  const X=axis(sp.x,all.map(p=>p[0])),Y=axis(sp.y,all.map(p=>p[1]));
+  const sx=v=>{let t=sp.x.log?(L10(v)-L10(X.lo))/(L10(X.hi)-L10(X.lo)):(v-X.lo)/(X.hi-X.lo);if(sp.x.rev)t=1-t;return +(m.l+t*pw).toFixed(1)};
+  const sy=v=>+(m.t+ph-(v-Y.lo)/(Y.hi-Y.lo)*ph).toFixed(1);
+  const lab=v=>String(+v.toPrecision(4));
+  let g=`<defs><clipPath id="cp${id}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs>`,top='',lx=-99;
+  for(const[v,x]of X.t.map(v=>[v,sx(v)]).sort((a,b)=>a[1]-b[1])){g+=`<line class="gl" x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ph}"/>`;if(x-lx>=36){g+=`<text x="${x}" y="${m.t+ph+18}" text-anchor="middle">${lab(v)}</text>`;lx=x}}
+  for(const v of Y.t){const y=sy(v);g+=`<line class="gl" x1="${m.l}" x2="${m.l+pw}" y1="${y}" y2="${y}"/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${lab(v)}</text>`}
+  g+=`<rect class="fr" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/><g clip-path="url(#cp${id})">`;
+  for(const v of sp.hl||[]){const y=sy(v.y);g+=`<line class="rl" x1="${m.l}" x2="${m.l+pw}" y1="${y}" y2="${y}"/><text x="${m.l+6}" y="${y-5}">${v.t}</text>`}
+  for(const v of sp.vl||[]){if(!ok(v.x))continue;const x=sx(v.x);g+=`<line class="rl" x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ph}"/><text x="${x+5}" y="${m.t+ph-6}">${v.t}</text>`}
+  for(const s of sp.s){const P=pts(s).map(p=>[sx(p[0]),sy(p[1])]),c=s.c||'var(--acc)';
+    if(s.ln!==false&&P.length>1)g+=`<path d="${s.sm&&P.length>2?cr(P):'M'+P.join('L')}" fill="none" stroke="${c}" stroke-width="${s.w||2.5}"${s.da?' stroke-dasharray="6 5"':''} stroke-linejoin="round"/>`;
+    if(s.dt)for(const[x,y]of P)g+=`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--card)" stroke="${c}" stroke-width="2.5"/>`;
+    if(s.lb&&P.length){const vis=P.filter(([x,y])=>y>=m.t-1&&y<=m.t+ph+1&&x<=m.l+pw+1);const q=vis[vis.length-1];if(q)top+=`<text x="${q[0]-4}" y="${q[1]-7}" text-anchor="end" style="fill:${c}">${s.lb}</text>`}}
+  g+='</g>';
+  for(const k of sp.mk||[]){if(!ok(k.x)||!ok(k.y))continue;const x=sx(k.x),y=sy(k.y),rt=x>m.l+pw*.68;
+    if(k.dot)g+=`<circle cx="${x}" cy="${y}" r="6" fill="var(--ochre)" stroke="var(--ink)" stroke-width="1.5"/>`;
+    if(k.t)g+=k.dot?`<text class="mt" x="${rt?x-10:x+10}" y="${y-10}" text-anchor="${rt?'end':'start'}">${k.t}</text>`:`<text class="rg" x="${x}" y="${y}" text-anchor="middle">${k.t}</text>`}
+  g+=top+`<text x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${sp.x.t}</text><text transform="translate(15 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${sp.y.t}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${sp.ti}">${g}</svg>`}
+
+/* ---------- state & ui ---------- */
+const KEY='soil-lab-v1',app=$('#app');let S,specs=[],last=null;
+const def=L=>({f:Object.fromEntries((L.f||[]).map(x=>[x[0],String(x[3]??'')])),t:Object.fromEntries((L.T||[]).map(T=>[T.k,T.r.map(r=>r.map(v=>String(v)))]))});
+const cur=()=>LABS.find(l=>l.id===S.tab)||LABS[0];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const strip=s=>String(s).replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<br>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+
+function nav(){$('#nav').innerHTML=LABS.map((l,i)=>`<button data-tab="${l.id}" aria-current="${l.id===S.tab}"><b>${i+1}</b>${l.t}</button>`).join('');const a=$('#nav [aria-current=true]'),n=$('#nav');if(a&&n.scrollWidth>n.clientWidth)n.scrollTo({left:a.offsetLeft-n.clientWidth/2+a.offsetWidth/2})}
+function panel(){const L=cur(),D=S.d[L.id];
+  app.innerHTML=`<div class="lh"><h2>${L.t}</h2><p class="std">${L.en} · อ้างอิง ${L.std}</p><p>${L.intro}</p></div>
+  <div class="grid"><div class="box"><h3>ข้อมูลจากการทดลอง</h3>
+  ${L.f?`<div class="fields">${L.f.map(([k,lb,u,,o])=>`<div><label for="f-${k}">${lb}${u?` <span class="u">(${u})</span>`:''}</label>${o?`<select id="f-${k}" data-f="${k}">${o.map(x=>`<option${x===D.f[k]?' selected':''}>${x}</option>`).join('')}</select>`:`<input id="f-${k}" data-f="${k}" inputmode="decimal" value="${esc(D.f[k]??'')}">`}</div>`).join('')}</div>`:''}
+  ${(L.T||[]).map(T=>`<h3>${T.ti}</h3><div class="scroll"><table class="it"><thead><tr><th>#</th>${T.c.map(c=>`<th>${c[1]}${c[2]?`<br><span class="u">${c[2]}</span>`:''}</th>`).join('')}<th></th></tr></thead><tbody>${D.t[T.k].map((r,i)=>`<tr><td class="u">${i+1}</td>${T.c.map((c,j)=>`<td><input id="r-${T.k}-${i}-${j}" data-t="${T.k}" data-r="${i}" data-c="${j}" inputmode="${c[3]?'text':'decimal'}" aria-label="${strip(c[1])} แถว ${i+1}" value="${esc(r[j]??'')}"></td>`).join('')}<td><button class="del" data-act="del" data-t="${T.k}" data-r="${i}" aria-label="ลบแถว ${i+1}">×</button></td></tr>`).join('')}</tbody></table></div><div class="row"><button data-act="add" data-t="${T.k}">+ เพิ่มแถว</button></div>`).join('')}
+  <div class="row">${(L.act||[]).map(([a,t])=>`<button data-act="${a}">${t}</button>`).join('')}<button data-act="sample">ใส่ข้อมูลตัวอย่าง</button><button data-act="clear">ล้างข้อมูล</button></div>
+  <p class="sample">ตัวเลขที่ใส่ไว้ตอนเปิดครั้งแรกเป็นข้อมูลตัวอย่าง ให้แทนด้วยค่าจากการทดลองของคุณ ค่าที่กรอกจะถูกจำไว้ในเบราว์เซอร์นี้</p>
+  <details><summary>สูตรที่ใช้คำนวณ</summary><ul class="eq">${L.eq.map(e=>`<li>${e}</li>`).join('')}</ul></details>
+  </div><div class="box" id="res" aria-live="polite"></div></div>`;
+  res()}
+function res(){const L=cur();let r;try{r=L.calc(S.d[L.id])}catch(e){r={n:['<span class=warn>คำนวณไม่ได้ ตรวจสอบตัวเลขที่กรอก</span>']}}
+  specs=r.c||[];last=r;
+  $('#res').innerHTML=`<h3>ผลการคำนวณ</h3><div class="kp">${(r.k||[]).map(([l,v,u,h])=>`<div class="k${h?' hi':''}"><small>${l}</small><strong>${v}</strong>${u?`<span>${u}</span>`:''}</div>`).join('')}</div>
+  ${r.cl?`<div class="cls">${r.cl}</div>`:''}${r.x||''}
+  ${specs.map((s,i)=>`<div class="chart" data-i="${i}"><h4>${s.ti}</h4><div class="cv"></div></div>`).join('')}
+  ${r.t&&r.t.length?`<div class="scroll"><table class="rt"><thead><tr>${r.h.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${r.t.map(row=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}
+  ${r.n&&r.n.length?`<ul class="notes">${r.n.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+  <div class="row"><button class="pri" data-act="copy">คัดลอกผลไปวางในรายงาน</button></div>`;
+  draw()}
+function draw(){document.querySelectorAll('.chart[data-i]').forEach(el=>{const w=el.clientWidth;if(!w||el.dataset.w==w)return;el.dataset.w=w;el.querySelector('.cv').innerHTML=plot(specs[+el.dataset.i],w,el.dataset.i)})}
+function txt(){const L=cur(),r=last||{};let s=`${L.t} (${L.en})\n`;for(const[l,v,u]of r.k||[])s+=`${strip(l)}: ${strip(v)} ${u||''}\n`;if(r.cl)s+=strip(r.cl)+'\n';if(r.t&&r.t.length)s+='\n'+[r.h,...r.t].map(x=>x.map(strip).join('\t')).join('\n')+'\n';return s}
+function go(id,push){if(!LABS.some(l=>l.id===id))return;S.tab=id;nav();panel();save();if(push&&location.hash!=='#'+id)location.hash=id}
+
+app.addEventListener('input',e=>{const el=e.target,D=S.d[cur().id];if(el.dataset.f)D.f[el.dataset.f]=el.value;else if(el.dataset.t)D.t[el.dataset.t][+el.dataset.r][+el.dataset.c]=el.value;else return;save();res()});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const L=cur(),D=S.d[L.id],a=b.dataset.act;
+  if(a==='copy'){const lbl='คัดลอกผลไปวางในรายงาน';try{navigator.clipboard.writeText(txt()).then(()=>{b.textContent='คัดลอกแล้ว ✓';setTimeout(()=>b.textContent=lbl,1800)},()=>{b.textContent='คัดลอกไม่ได้ในหน้าต่างนี้'})}catch(err){b.textContent='คัดลอกไม่ได้ในหน้าต่างนี้'}return}
+  if(a==='add'){const T=L.T.find(t=>t.k===b.dataset.t);D.t[T.k].push(T.c.map(()=>''))}
+  if(a==='del')D.t[b.dataset.t].splice(+b.dataset.r,1);
+  if(a==='sample')S.d[L.id]=def(L);
+  if(a==='clear'){for(const T of L.T||[])D.t[T.k]=D.t[T.k].map(r=>r.map((v,j)=>(T.keep||[]).includes(j)?v:''));for(const k of L.clr||[])D.f[k]=''}
+  if(a==='pull'){const C=LABS.find(l=>l.id==='compaction'),mx=C.calc(S.d.compaction).max;if(ok(mx))D.f.max=mx.toFixed(3)}
+  save();panel()});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab,1)});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(S&&id!==S.tab)go(id)});
+const ro=new ResizeObserver(()=>draw());ro.observe(app);
+
+function start(h){let sv=h&&h.d?h:null;if(!sv)try{sv=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  S={tab:LABS[0].id,d:{}};
+  for(const L of LABS){const d=def(L),o=sv&&sv.d&&sv.d[L.id];if(o&&o.f&&o.t){Object.assign(d.f,o.f);for(const k in d.t)if(Array.isArray(o.t[k]))d.t[k]=o.t[k]}S.d[L.id]=d}
+  const hs=location.hash.slice(1);S.tab=LABS.some(l=>l.id===hs)?hs:(sv&&LABS.some(l=>l.id===sv.tab)?sv.tab:S.tab);
+  nav();panel()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
